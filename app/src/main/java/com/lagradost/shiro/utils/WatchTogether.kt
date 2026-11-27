@@ -3,6 +3,7 @@ package com.lagradost.shiro.utils
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
@@ -70,19 +71,21 @@ object WatchTogether {
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         thread(name = "wt-guest") {
             try {
-                Socket(ip, PORT).also { guest = it }.use { s ->
-                    val r = BufferedReader(InputStreamReader(s.getInputStream()))
-                    while (following) {
-                        val line = r.readLine() ?: break
-                        val p = line.split('|')
-                        if (p.size == 3) {
-                            val snap = Snapshot(p[0], p[1].toIntOrNull() ?: 0, p[2].toLongOrNull() ?: 0L)
-                            main.post { apply(snap) }
+                Socket().apply { connect(InetSocketAddress(ip, PORT), 3000) }
+                    .also { guest = it }.use { s ->
+                        val r = BufferedReader(InputStreamReader(s.getInputStream()))
+                        while (following) {
+                            val line = r.readLine() ?: break
+                            val p = line.split('|')
+                            if (p.size == 3) {
+                                val snap = Snapshot(p[0], p[1].toIntOrNull() ?: 0, p[2].toLongOrNull() ?: 0L)
+                                main.post { apply(snap) }
+                            }
                         }
                     }
-                }
             } catch (e: Exception) {
-                main.post { onError(e.message ?: "Couldn't reach $ip") }
+                // stop() closes the guest socket mid-read; that's a deliberate exit, not an error.
+                if (following) main.post { onError(e.message ?: "Couldn't reach $ip") }
             }
             following = false
         }

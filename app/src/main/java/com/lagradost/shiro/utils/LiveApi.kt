@@ -92,7 +92,7 @@ object LiveApi {
     private const val RECENTS_QUERY = """
         query {
             Page(page: 1, perPage: 30) {
-                airingSchedules(sort: TIME_DESC, notYetAired: true) {
+                airingSchedules(sort: TIME_DESC, notYetAired: false) {
                     episode
                     media { $MEDIA_FIELDS }
                 }

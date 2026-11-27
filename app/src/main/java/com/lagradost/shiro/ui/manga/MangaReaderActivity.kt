@@ -347,7 +347,7 @@ class MangaReaderActivity : AppCompatActivity() {
     private fun go(delta: Int) {
         val next = index + delta
         if (next !in MangaSession.chapters.indices) {
-            Toast.makeText(this, if (delta > 0) "No newer chapter" else "No earlier chapter", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (delta > 0) "No earlier chapter" else "No newer chapter", Toast.LENGTH_SHORT).show()
             return
         }
         savePosition()

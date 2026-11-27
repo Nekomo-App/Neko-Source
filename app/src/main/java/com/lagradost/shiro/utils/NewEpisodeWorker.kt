@@ -73,6 +73,7 @@ class NewEpisodeWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, par
         }
 
         // Manga follows: check chapter counts on each followed title (baseline first run).
+        val freshManga = ArrayList<Pair<String, String>>()
         try {
             com.lagradost.shiro.utils.manga.MangaFollows.all(ctx).forEach { f ->
                 try {
@@ -83,7 +84,7 @@ class NewEpisodeWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, par
                     val last = com.lagradost.shiro.utils.manga.MangaFollows.lastCount(ctx, f.sourceId, f.url)
                     if (count >= 0) {
                         if (last >= 0 && count > last) {
-                            fresh += f.title to "${count - last} new chapter(s)"
+                            freshManga += f.title to "${count - last} new chapter(s)"
                         }
                         com.lagradost.shiro.utils.manga.MangaFollows.setCount(ctx, f.sourceId, f.url, count)
                     }
@@ -105,10 +106,21 @@ class NewEpisodeWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, par
                         if (fresh.size > 3) ", +${fresh.size - 3} more" else ""
             )
         }
+        when {
+            freshManga.isEmpty() -> Unit
+            freshManga.size == 1 -> notify(ctx, freshManga[0].first, "${freshManga[0].second} is out", 7402)
+            else -> notify(
+                ctx,
+                "${freshManga.size} manga updates",
+                freshManga.take(3).joinToString(", ") { "${it.first}: ${it.second}" } +
+                        if (freshManga.size > 3) ", +${freshManga.size - 3} more" else "",
+                7402
+            )
+        }
         return Result.success()
     }
 
-    private fun notify(ctx: Context, title: String, text: String) {
+    private fun notify(ctx: Context, title: String, text: String, id: Int = 7401) {
         try {
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -131,7 +143,7 @@ class NewEpisodeWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, par
                 .setContentIntent(intent)
                 .setAutoCancel(true)
                 .build()
-            NotificationManagerCompat.from(ctx).notify(7401, n)
+            NotificationManagerCompat.from(ctx).notify(id, n)
         } catch (e: Exception) {
             logError(e)
         }

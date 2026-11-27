@@ -119,7 +119,7 @@ class MasterCardAdapter(
             val isOnTop = position == 0
             val isFavorite = activity.getString(R.string.favorites) == pair.second
             when {
-                pair.first as? List<NekomoApi.CommonAnimePage?> != null && pair.second != activity.getString(R.string.continue_watching) -> {
+                pair.first?.firstOrNull() is NekomoApi.CommonAnimePage && pair.second != activity.getString(R.string.continue_watching) -> {
                     activity.displayCardData(
                         pair.first as List<NekomoApi.CommonAnimePage>?,
                         card.fv<androidx.leanback.widget.HorizontalGridView>(R.id.horizontalGridView),
@@ -128,7 +128,7 @@ class MasterCardAdapter(
                         overrideHideDubbed = isFavorite
                     )
                 }
-                pair.first as? List<LastEpisodeInfo?> != null -> {
+                pair.first?.firstOrNull() is LastEpisodeInfo -> {
                     activity.displayCardData(
                         pair.first as? List<LastEpisodeInfo>,
                         card.fv<androidx.leanback.widget.HorizontalGridView>(R.id.horizontalGridView),

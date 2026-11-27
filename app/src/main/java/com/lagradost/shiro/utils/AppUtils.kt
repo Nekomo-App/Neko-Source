@@ -184,33 +184,6 @@ object AppUtils {
 
             thread {
                 when {
-                    /** Shiro url */
-                    data.toString().contains("********") -> {
-                        val urlRegex = Regex("""shiro\.is/anime/(.*?)(/\d+|)$""")
-                        val found = urlRegex.find(data.toString())
-                        if (found != null) {
-                            val (slug, episode) = found.destructured
-                            // Kinda hack using 2 slugs, but should work semi fine
-                            println("SLUG $slug EPISODE $episode")
-                            val num = episode.replace("/", "").toIntOrNull()
-                            val slugFixed = slug.replace("/", "")
-                            if (num != null) {
-                                val page = getAnimePageNew(slugFixed)
-                                main {
-                                    if (page?.data != null && page.data.episodes.size >= num && num > 0) {
-                                        loadPlayer(num - 1, 0L, page.data)
-                                    } else {
-                                        loadPage(slugFixed, slugFixed)
-                                    }
-                                }
-                            } else {
-                                main {
-                                    loadPage(slugFixed, slugFixed)
-                                }
-                            }
-
-                        }
-                    }
                     /** nekomo-play://play?slug=<slug>&ep=<n>&pos=<ms> — shared "watch from here" links
                      *  (the protocol NEX/Watch Together upgrades to live sync later). */
                     dataString.startsWith("nekomo-play://") -> {
@@ -1360,7 +1333,7 @@ fun loadPlayer(title: String?, url: String, startAt: Long?) {
     }
 
     fun shouldShowPIPMode(isInPlayer: Boolean): Boolean {
-        return settingsManager?.getBoolean("pip_enabled", false) ?: false && isInPlayer
+        return (settingsManager?.getBoolean("pip_enabled", false) ?: false) && isInPlayer
     }
 
     fun Context.hasPIPPermission(): Boolean {

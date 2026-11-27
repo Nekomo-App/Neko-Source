@@ -498,9 +498,7 @@ class PlayerFragment : Fragment() {
 
     private fun savePos() {
         if (this::exoPlayer.isInitialized) {
-            if (((data?.slug != null
-                        && data?.seasonIndex != null
-                        && data?.episodeIndex != null) || data?.card != null)
+            if (data != null && data?.episodeIndex != null
                 && exoPlayer.duration > 0 && exoPlayer.currentPosition > 0
             ) {
                 context?.setViewPosDur(data!!, exoPlayer.currentPosition, exoPlayer.duration)
@@ -1483,7 +1481,7 @@ class PlayerFragment : Fragment() {
                             )
                         val animScale =
                             Settings.Global.getFloat(it.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-                        animation.duration = (time / animScale).toLong()
+                        animation.duration = (time / (if (animScale > 0f) animScale else 1f)).toLong()
                         animation.setAutoCancel(true)
                         animation.interpolator = LinearInterpolator()
                         animation.start()
@@ -2459,7 +2457,7 @@ class PlayerFragment : Fragment() {
         thread {
             if (Util.SDK_INT > 23) {
                 loadAndPlay()
-                if (fv<com.google.android.exoplayer2.ui.PlayerView>(R.id.player_view) != null) fv<com.google.android.exoplayer2.ui.PlayerView>(R.id.player_view).onResume()
+                main { fv<com.google.android.exoplayer2.ui.PlayerView>(R.id.player_view).onResume() }
             }
         }
     }
@@ -2488,7 +2486,7 @@ class PlayerFragment : Fragment() {
 
         if (Util.SDK_INT <= 23) {
             loadAndPlay()
-            if (fv<com.google.android.exoplayer2.ui.PlayerView>(R.id.player_view) != null) fv<com.google.android.exoplayer2.ui.PlayerView>(R.id.player_view).onResume()
+            fv<com.google.android.exoplayer2.ui.PlayerView>(R.id.player_view).onResume()
         }
     }
 

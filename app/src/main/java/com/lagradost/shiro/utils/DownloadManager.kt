@@ -181,7 +181,7 @@ object DownloadManager {
 
         VideoDownloadManager.downloadEpisode(
             context,
-            "********/${info.animeData.anime.slug}",
+            "nekomo-play://play?slug=${info.animeData.anime.slug}",
             folder,
             VideoDownloadManager.DownloadEpisodeMetadata(
                 id,

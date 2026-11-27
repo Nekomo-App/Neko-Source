@@ -8,54 +8,15 @@ import android.app.Application
 import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
-import com.google.auto.service.AutoService
 import com.jaredrummler.cyanea.Cyanea
 import com.lagradost.shiro.utils.ErrorLogger
 import com.lagradost.shiro.utils.cs3.CsPluginManager
-import com.lagradost.shiro.utils.mvvm.logError
 import com.lagradost.shiro.utils.mvvm.normalSafeApiCall
 import org.acra.ReportField
-import org.acra.config.CoreConfiguration
 import org.acra.config.toast
-import org.acra.data.CrashReportData
 import org.acra.data.StringFormat
 import org.acra.ktx.initAcra
-import org.acra.sender.ReportSender
-import org.acra.sender.ReportSenderFactory
 import java.lang.ref.WeakReference
-import kotlin.concurrent.thread
-
-class CustomReportSender : ReportSender {
-    // Sends all your crashes to google forms
-    override fun send(context: Context, errorContent: CrashReportData) {
-        try {
-            println("Report sent")
-            val url =
-                "https://docs.google.com/forms/u/0/d/e/1FAIpQLSf8U6zVn4YPGhbCQXUBNH4k5wlYC2KmmGuUZz4O6TL2o62cAw/formResponse"
-            val data = mapOf(
-                "entry.1083318133" to errorContent.toJSON()
-            )
-            thread {
-                khttp.post(url, data = data)
-            }
-        } catch (e: Exception) {
-            logError(e)
-        }
-    }
-}
-
-@AutoService(ReportSenderFactory::class)
-class CustomSenderFactory : ReportSenderFactory {
-    override fun create(context: Context, config: CoreConfiguration): ReportSender {
-        return CustomReportSender()
-    }
-
-    override fun enabled(config: CoreConfiguration): Boolean {
-        // Disabled: the endpoint posts crash reports to the original Shiro
-        // developer's Google Form. Nekomo has no replacement sink yet.
-        return false
-    }
-}
 
 class AcraApplication : Application() {
     private var keepScreenOnListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null

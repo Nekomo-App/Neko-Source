@@ -62,7 +62,7 @@ class SelectSourceController(val view: ImageView) : UIController() {
                 res.choiceMode = CHOICE_MODE_SINGLE
                 res.adapter = arrayAdapter
                 res.setItemChecked(
-                    (client.currentItem?.itemId ?: 0) - 1,
+                    maxOf(items.indexOfFirst { it.first == client.currentItem?.itemId }, 0),
                     true
                 )
                 res.setOnItemClickListener { _, _, position, _ ->

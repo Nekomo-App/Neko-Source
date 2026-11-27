@@ -136,7 +136,13 @@ class PlayerActivity : CyaneaAppCompatActivity() {
             }
         }
 
-        val path = getUri(intent.data)!!.path
+        val uri = getUri(intent.data)
+        if (uri == null) {
+            Toast.makeText(this, "Could not open video", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+        val path = uri.path
         // Because it doesn't get the path when it's downloaded, I have no idea
         val realPath = if (File(
                 intent.data?.path?.removePrefix("/file") ?: "NONE"

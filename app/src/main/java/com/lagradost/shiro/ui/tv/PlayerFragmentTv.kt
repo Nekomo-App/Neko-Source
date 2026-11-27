@@ -536,8 +536,7 @@ class PlayerFragmentTv : VideoSupportFragment() {
     private fun Context.savePos() {
         println("Savepos")
         if (this@PlayerFragmentTv::exoPlayer.isInitialized) {
-            if (((data != null
-                        && data?.episodeIndex != null) || data?.card?.episodes != null)
+            if (data != null && data?.episodeIndex != null
                 && exoPlayer.duration > 0 && exoPlayer.currentPosition > 0
             ) {
                 //println("SAVED POS $playbackPosition ${exoPlayer.currentPosition}")

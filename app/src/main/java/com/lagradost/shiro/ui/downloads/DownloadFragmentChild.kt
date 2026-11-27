@@ -145,10 +145,15 @@ class DownloadFragmentChild : Fragment() {
 
     @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
     private fun loadData() {
+        val slug = slug
+        if (slug == null) {
+            activity?.onBackPressed()
+            return
+        }
         fv<android.widget.LinearLayout>(R.id.downloadRootChild)?.removeAllViews()
 //        val save = settingsManager!!.getBoolean("save_history", true)
         val parent =
-            guaranteedContext(context).getKey<DownloadManager.DownloadParentFileMetadata>(DOWNLOAD_PARENT_KEY, slug!!)
+            guaranteedContext(context).getKey<DownloadManager.DownloadParentFileMetadata>(DOWNLOAD_PARENT_KEY, slug)
         fv<android.widget.TextView>(R.id.download_header_text)?.text = parent?.title
         // Sorts by Seasons and Episode Index
 

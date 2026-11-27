@@ -46,9 +46,9 @@ class Response(
         get() = org.json.JSONObject(text)
 }
 
-private fun buildQuery(params: Map<String, String>?): String {
+private fun buildQuery(params: Map<String, String>?, append: Boolean = false): String {
     if (params.isNullOrEmpty()) return ""
-    return params.entries.joinToString("&", prefix = "?") {
+    return params.entries.joinToString("&", prefix = if (append) "&" else "?") {
         "${URLEncoder.encode(it.key, "UTF-8")}=${URLEncoder.encode(it.value, "UTF-8")}"
     }
 }
@@ -89,7 +89,7 @@ private fun request(
     stream: Boolean = false,
     cookies: Map<String, String>? = null,
 ): Response {
-    val fullUrl = if (url.contains("?") || params == null) url else url + buildQuery(params)
+    val fullUrl = if (params == null) url else url + buildQuery(params, url.contains("?"))
 
     val requestBuilder = Request.Builder().url(fullUrl)
     requestBuilder.header("Accept-Encoding", "gzip")

@@ -138,8 +138,20 @@ object InAppUpdater {
     private fun fetchFromManifest(repo: String): List<GithubRelease> = try {
         val base = "https://raw.githubusercontent.com/$repo/main/apks/"
         val node = mapper.readTree(khttp.get(base + "latest.json").text)
-        val assets = node["builds"].map { GithubAsset(it["file"].asText(), it["size"]?.asLong() ?: 0, base + it["file"].asText()) }
-        listOf(GithubRelease("v" + node["version"].asText(), "Published in the $repo repository.", assets, false, true))
+        // Each manifest build is its own channel's release: the prerelease flag comes from
+        // the channel (or the APK name for older manifests) so stable builds see stable.
+        node["builds"].map {
+            val file = it["file"].asText()
+            val channel = it["channel"]?.asText()
+                ?: if (file.contains("beta") || file.contains("alpha") || file.contains("debug")) "beta" else "stable"
+            GithubRelease(
+                "v" + node["version"].asText(),
+                "Published in the $repo repository.",
+                listOf(GithubAsset(file, it["size"]?.asLong() ?: 0, base + file)),
+                false,
+                channel != "stable"
+            )
+        }
     } catch (e: Exception) {
         logError(e)
         emptyList()

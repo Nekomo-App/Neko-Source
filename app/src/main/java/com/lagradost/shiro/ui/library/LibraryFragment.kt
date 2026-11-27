@@ -130,7 +130,8 @@ class LibraryFragment : Fragment() {
     }
 
     private fun getCurrentTabCorrected(): Int {
-        return tabs[(fv<com.google.android.material.tabs.TabLayout>(R.id.result_tabs)?.selectedTabPosition ?: 0)].second
+        val pos = fv<com.google.android.material.tabs.TabLayout>(R.id.result_tabs)?.selectedTabPosition ?: 0
+        return tabs[if (pos >= 0) pos else 0].second
     }
 
     private fun sortCurrentListEventFunction(boolean: Boolean) {
