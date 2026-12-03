@@ -110,6 +110,47 @@ object ErrorLogger {
         return text.ifBlank { "No errors have been logged yet." }
     }
 
+    /**
+     * Masks credentials/tokens/identifiers before log text is viewed, copied,
+     * exported or shared — a stack trace can carry request URLs and headers.
+     */
+    fun scrub(text: String): String {
+        var s = text
+        val replacements = listOf(
+            // Bearer/authorization headers
+            Regex("(?i)authorization\\s*[:=]\\s*(?:bearer\\s+|basic\\s+)?\\S{4,}") to "authorization=<redacted>",
+            Regex("(?i)\\bbearer\\s+[A-Za-z0-9._~+/=-]{8,}") to "bearer <redacted>",
+            // Secret-ish query params / form fields (token=, password=, key=, ...)
+            Regex("(?i)\\b(key|token|secret|password|passwd|pwd|auth|session|cookie|sid|csrf|api_?key|access_token|refresh_token|sig|signature)=([^&\\s\"']{3,})") to "$1=<redacted>",
+            // URL userinfo  https://user:pass@host
+            Regex("://[^/\\s:@]{1,64}:[^/\\s@]{1,64}@") to "://<creds>@",
+            // JWTs and long opaque hex/base64 blobs
+            Regex("\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{5,}") to "<jwt>",
+            Regex("\\b[0-9a-f]{40,}\\b") to "<hex>",
+            Regex("\\b[A-Za-z0-9+/]{44,}={0,2}\\b") to "<blob>",
+            // Email addresses
+            Regex("\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b") to "<email>",
+        )
+        for ((re, rep) in replacements) s = re.replace(s, rep)
+        return s
+    }
+
+    /** Redacted copy for FileProvider sharing — the raw file itself never leaves. */
+    fun redactedShareFile(): File? {
+        val context = appContext ?: return null
+        val raw = getLogText()
+        if (raw.isBlank()) return null
+        val dir = File(context.cacheDir, LOG_DIR_NAME)
+        if (!dir.exists()) dir.mkdirs()
+        val f = File(dir, LOG_FILE_NAME)
+        return try {
+            f.writeText(deviceInfoHeader() + "\n" + scrub(raw))
+            f
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     fun getLogFile(): File? = logFile()?.takeIf { it.exists() && it.length() > 0 }
 
     @Synchronized

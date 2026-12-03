@@ -55,11 +55,12 @@ class ErrorLogActivity : CyaneaAppCompatActivity() {
     }
 
     private fun refreshLogText() {
-        findViewById<TextView>(R.id.error_log_text).text = ErrorLogger.getLogText()
+        // The displayed text is scrubbed too — users screenshot/share the screen.
+        findViewById<TextView>(R.id.error_log_text).text = ErrorLogger.scrub(ErrorLogger.getLogText())
     }
 
     private fun fullLogWithDeviceInfo(): String {
-        return ErrorLogger.deviceInfoHeader() + "\n" + ErrorLogger.getLogText()
+        return ErrorLogger.deviceInfoHeader() + "\n" + ErrorLogger.scrub(ErrorLogger.getLogText())
     }
 
     private fun copyToClipboard() {
@@ -74,7 +75,8 @@ class ErrorLogActivity : CyaneaAppCompatActivity() {
 
     private fun shareLog() {
         try {
-            val file = ErrorLogger.getLogFile()
+            // Share a redacted copy from cache — never the raw log file.
+            val file = ErrorLogger.redactedShareFile()
             val intent = Intent(Intent.ACTION_SEND)
             if (file != null) {
                 val uri: Uri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID + ".provider", file)
@@ -133,7 +135,7 @@ class ErrorLogActivity : CyaneaAppCompatActivity() {
                 append("**Describe what happened:**\n\n\n")
                 append("**Error log (most recent first, truncated):**\n```\n")
                 append(ErrorLogger.deviceInfoHeader())
-                append(ErrorLogger.getLogText().takeLast(3000))
+                append(ErrorLogger.scrub(ErrorLogger.getLogText()).takeLast(3000))
                 append("\n```\n")
             }
             val encodedBody = URLEncoder.encode(body, "UTF-8").replace("+", "%20")
