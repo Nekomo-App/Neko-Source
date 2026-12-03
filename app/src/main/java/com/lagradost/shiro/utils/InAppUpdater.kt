@@ -40,6 +40,11 @@ object InAppUpdater {
     const val DEFAULT_REPOS = "Nekomo-App/Nekomo,Nekomo-App/neko-source"
     private const val AUTO_CHECK_INTERVAL_MS = 60 * 60 * 1000L
 
+    // Centralized release hub — checked before GitHub, so updates keep working
+    // with GitHub entirely unavailable. The mirror hosts the same dl/ tree.
+    private const val HUB_PRIMARY = "https://nekoxapp.netlify.app/dl"
+    private const val HUB_MIRROR = "https://n3k0-dl.netlify.app"
+
     data class GithubAsset(
         @JsonProperty("name") val name: String,
         @JsonProperty("size") val size: Long = 0,
@@ -120,8 +125,13 @@ object InAppUpdater {
 
     private fun isTrustedDownload(url: String): Boolean {
         val host = try { Uri.parse(url).host?.lowercase() } catch (e: Exception) { null } ?: return false
-        return url.startsWith("https://") && (host == "github.com" || host.endsWith(".githubusercontent.com"))
+        return url.startsWith("https://") && (host == "github.com" || host.endsWith(".githubusercontent.com")
+                || host == "nekoxapp.netlify.app" || host == "n3k0-dl.netlify.app")
     }
+
+    /** The mirror hosts the same dl/ tree at its root — primary file URLs rewrite straight across. */
+    private fun mirrorUrl(url: String): String =
+        url.replace("$HUB_PRIMARY/", "$HUB_MIRROR/")
 
     /** GitHub's releases API first; if it fails or is rate-limited, the repo's own apks/latest.json (raw.githubusercontent.com). */
     private fun fetchReleases(repo: String): List<GithubRelease> {
@@ -133,6 +143,26 @@ object InAppUpdater {
             emptyList()
         }
         return fromApi.ifEmpty { fetchFromManifest(repo) }
+    }
+
+    /** Hub manifest (dl/<project>/latest.json) — same builds[] shape as apks/latest.json, with full URLs. */
+    private fun fetchFromHub(base: String): List<GithubRelease> = try {
+        val node = mapper.readTree(khttp.get("$base/nekomo/latest.json").text)
+        (node["builds"] ?: return emptyList()).mapNotNull {
+            val file = it["file"]?.asText() ?: return@mapNotNull null
+            val channel = it["channel"]?.asText()
+                ?: if (file.contains("beta") || file.contains("alpha") || file.contains("debug")) "beta" else "stable"
+            GithubRelease(
+                "v" + node["version"].asText(),
+                node["notes"]?.asText() ?: "Published on the Nekomo release hub.",
+                listOf(GithubAsset(file, it["size"]?.asLong() ?: 0, it["url"]?.asText() ?: "$base/nekomo/$file")),
+                false,
+                channel != "stable"
+            )
+        }
+    } catch (e: Exception) {
+        logError(e)
+        emptyList()
     }
 
     private fun fetchFromManifest(repo: String): List<GithubRelease> = try {
@@ -165,14 +195,19 @@ object InAppUpdater {
 
             var best: Update? = null
             var bestVersion: List<Int>? = null
-            for (repo in repos(context)) {
-                for (release in fetchReleases(repo)) {
+            // The hub answers first (primary host, then the mirror if it's down);
+            // the configured GitHub repos stay as the deepest fallback tier.
+            val sources = mutableListOf<Pair<String, List<GithubRelease>>>()
+            sources += "release hub" to fetchFromHub(HUB_PRIMARY).ifEmpty { fetchFromHub(HUB_MIRROR) }
+            for (repo in repos(context)) sources += repo to fetchReleases(repo)
+            for ((label, releases) in sources) {
+                for (release in releases) {
                     if (release.draft || (release.prerelease && !allowPrerelease)) continue
                     val version = parseVersion(release.tag_name) ?: continue
                     val asset = release.assets.firstOrNull { assetMatches(it) && isTrustedDownload(it.browser_download_url) } ?: continue
                     if (bestVersion == null || compareVersions(version, bestVersion) > 0) {
                         bestVersion = version
-                        best = Update(false, asset.browser_download_url, version.joinToString("."), release.body, repo, release.prerelease)
+                        best = Update(false, asset.browser_download_url, version.joinToString("."), release.body, label, release.prerelease)
                     }
                 }
             }
@@ -184,7 +219,7 @@ object InAppUpdater {
         }
     }
 
-    private fun FragmentActivity.downloadUpdate(url: String): Boolean {
+    private fun FragmentActivity.downloadUpdate(url: String, allowMirror: Boolean = true): Boolean {
         if (!isTrustedDownload(url)) return false
         val downloadManager = getSystemService<DownloadManager>() ?: return false
         File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "nekomo-update.apk").delete()
@@ -208,6 +243,13 @@ object InAppUpdater {
                         val uri = Uri.parse(c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI)))
                         openApk(context ?: this@downloadUpdate, uri)
                     } else {
+                        val mirror = mirrorUrl(url)
+                        if (allowMirror && mirror != url && isTrustedDownload(mirror)) {
+                            try { unregisterReceiver(receiver) } catch (e: Exception) { }
+                            receiver = null
+                            thread { this@downloadUpdate.downloadUpdate(mirror, allowMirror = false) }
+                            return
+                        }
                         runOnUiThread { Toast.makeText(this@downloadUpdate, "Update download failed", Toast.LENGTH_LONG).show() }
                     }
                 }
