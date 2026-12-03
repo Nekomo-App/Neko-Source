@@ -1,54 +1,80 @@
 {
-    "version": "2.12.18",
-    "versionCode": 76,
-    "builds": [
-        {
-            "file": "Nekomo-phone-release.apk",
-            "flavor": "phone",
-            "channel": "stable",
-            "size": 26154320,
-            "sha256": "18eb05a45c509872682a2e39dfbffea42790ba060347f5b8db3b821b1e44342e",
-            "builtAt": "2026-11-19T13:10:13-08:00"
-        },
-        {
-            "file": "Nekomo-phone-beta.apk",
-            "flavor": "phone",
-            "channel": "beta",
-            "size": 25565510,
-            "sha256": "549e84577697572e25a4dd062ce821cfd8b19365a4c35584d586ec8f0593cc17",
-            "builtAt": "2026-11-11T18:27:51-08:00"
-        },
-        {
-            "file": "Nekomo-phone-alpha.apk",
-            "flavor": "phone",
-            "channel": "alpha",
-            "size": 39092826,
-            "sha256": "00f5b98e27b7c4b86534c65f0616a2122bcb378018e235d724a9ef3164ec9188",
-            "builtAt": "2026-11-11T21:19:32-08:00"
-        },
-        {
-            "file": "Nekomo-TV-release.apk",
-            "flavor": "tv",
-            "channel": "stable",
-            "size": 26227884,
-            "sha256": "cb4f4e9ddbb4a3d0eafd9b1855192501a4809d79c576b8754d34ecca9610b8b3",
-            "builtAt": "2026-11-19T13:10:13-08:00"
-        },
-        {
-            "file": "Nekomo-TV-beta.apk",
-            "flavor": "tv",
-            "channel": "beta",
-            "size": 25569494,
-            "sha256": "2f90553007d6c9f41db02bc117a969917facf295643de0d5d3cc90cc02da9ad3",
-            "builtAt": "2026-11-11T18:31:34-08:00"
-        },
-        {
-            "file": "Nekomo-TV-alpha.apk",
-            "flavor": "tv",
-            "channel": "alpha",
-            "size": 36617235,
-            "sha256": "dfbd0ad6f48780343aa5ea2a293e906f4c1b4b388f5d6163dc0000fc6ae48d5d",
-            "builtAt": "2026-11-11T18:24:16-08:00"
-        }
-    ]
+  "version": "2.12.20",
+  "versionCode": 78,
+  "updatedAt": "2026-12-03T21:59:52.000Z",
+  "notes": "Updater now checks GitHub releases first; the release hub + mirror are the automatic backup when GitHub is unreachable or a download fails.",
+  "builds": [
+    {
+      "file": "Nekomo-phone-release.apk",
+      "flavor": "phone",
+      "channel": "stable",
+      "size": 26154097,
+      "sha256": "ee55adc63c84ff239c725cc10545be8f7b4b6adc699d24d07ff4c6d6d3a4bfcf",
+      "md5": "502829362c33d82940721c43ade62710",
+      "builtAt": "2026-12-03T21:59:52Z"
+    },
+    {
+      "file": "Nekomo-phone-beta.apk",
+      "flavor": "phone",
+      "channel": "beta",
+      "size": 26154117,
+      "sha256": "ec1d431788be08758a1b5c8ceba70aa2dc4bfcd2805c4117fb89ff057119c75a",
+      "md5": "5e09401dfa14712418534066c87decb6",
+      "builtAt": "2026-12-03T21:59:52Z"
+    },
+    {
+      "file": "Nekomo-phone-alpha.apk",
+      "flavor": "phone",
+      "channel": "alpha",
+      "size": 37285439,
+      "sha256": "ec04334a190c72c9effa03a8b42d88dfc300dba36b135ff241f16733d52b72b5",
+      "md5": "c30ee640759735cc66289a75386cb6ee",
+      "builtAt": "2026-12-03T21:59:52Z"
+    },
+    {
+      "file": "Nekomo-phone-debug.apk",
+      "flavor": "phone",
+      "channel": "debug",
+      "size": 37285439,
+      "sha256": "ec04334a190c72c9effa03a8b42d88dfc300dba36b135ff241f16733d52b72b5",
+      "md5": "c30ee640759735cc66289a75386cb6ee",
+      "builtAt": "2026-12-03T21:59:52Z"
+    },
+    {
+      "file": "Nekomo-TV-release.apk",
+      "flavor": "tv",
+      "channel": "stable",
+      "size": 26227661,
+      "sha256": "9279397cc2b494ef2ec0d56cc29a84d2d4c71a08cffc4a7fd9690c435bba2223",
+      "md5": "fc3bf24aeba2837a44e4e3d91644a605",
+      "builtAt": "2026-12-03T21:59:52Z"
+    },
+    {
+      "file": "Nekomo-TV-beta.apk",
+      "flavor": "tv",
+      "channel": "beta",
+      "size": 26227677,
+      "sha256": "d22e296dad8a188a0345e7684ce3dabd1e239a35b8ef2cfbb5159451b613e925",
+      "md5": "795036eb2be31d6c27aadfd490eede16",
+      "builtAt": "2026-12-03T21:59:52Z"
+    },
+    {
+      "file": "Nekomo-TV-alpha.apk",
+      "flavor": "tv",
+      "channel": "alpha",
+      "size": 37284419,
+      "sha256": "18643cf55db3ca7b133579fbad964aebea7a2d5872ab737b63b254cebe370190",
+      "md5": "71dffe53d88e292dd2a16e35ae959fa1",
+      "builtAt": "2026-12-03T21:59:52Z"
+    },
+    {
+      "file": "Nekomo-TV-debug.apk",
+      "flavor": "tv",
+      "channel": "debug",
+      "size": 37284419,
+      "sha256": "18643cf55db3ca7b133579fbad964aebea7a2d5872ab737b63b254cebe370190",
+      "md5": "71dffe53d88e292dd2a16e35ae959fa1",
+      "builtAt": "2026-12-03T21:59:52Z"
+    }
+  ]
 }
