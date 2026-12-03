@@ -40,8 +40,9 @@ object InAppUpdater {
     const val DEFAULT_REPOS = "Nekomo-App/Nekomo,Nekomo-App/neko-source"
     private const val AUTO_CHECK_INTERVAL_MS = 60 * 60 * 1000L
 
-    // Centralized release hub — checked before GitHub, so updates keep working
-    // with GitHub entirely unavailable. The mirror hosts the same dl/ tree.
+    // Centralized release hub — the automatic backup tier: releases and
+    // downloads come from here whenever GitHub is unreachable, private,
+    // rate-limited, or a download fails. The mirror hosts the same dl/ tree.
     private const val HUB_PRIMARY = "https://nekoxapp.netlify.app/dl"
     private const val HUB_MIRROR = "https://n3k0-dl.netlify.app"
 
@@ -195,11 +196,13 @@ object InAppUpdater {
 
             var best: Update? = null
             var bestVersion: List<Int>? = null
-            // The hub answers first (primary host, then the mirror if it's down);
-            // the configured GitHub repos stay as the deepest fallback tier.
+            // GitHub releases are the primary channel — they win version ties
+            // because earlier sources take precedence. The centralized hub
+            // (primary host, then the mirror if it's down) is the backup tier:
+            // it only supplies the offer when GitHub has nothing newer.
             val sources = mutableListOf<Pair<String, List<GithubRelease>>>()
-            sources += "release hub" to fetchFromHub(HUB_PRIMARY).ifEmpty { fetchFromHub(HUB_MIRROR) }
             for (repo in repos(context)) sources += repo to fetchReleases(repo)
+            sources += "release hub" to fetchFromHub(HUB_PRIMARY).ifEmpty { fetchFromHub(HUB_MIRROR) }
             for ((label, releases) in sources) {
                 for (release in releases) {
                     if (release.draft || (release.prerelease && !allowPrerelease)) continue
@@ -219,7 +222,23 @@ object InAppUpdater {
         }
     }
 
-    private fun FragmentActivity.downloadUpdate(url: String, allowMirror: Boolean = true): Boolean {
+    /**
+     * Backup URLs for the same APK on the centralized hub. GitHub asset names
+     * match the hub file names (`Nekomo-<flavor>-<type>.apk`), so a failed
+     * GitHub download retries against hub primary, then the mirror; a failed
+     * hub download retries the mirror twin.
+     */
+    private fun fallbackUrls(url: String): List<String> {
+        val name = url.substringAfterLast('/')
+        return when {
+            url.contains("github.com") || url.contains("githubusercontent.com") ->
+                listOf("$HUB_PRIMARY/nekomo/$name", "$HUB_MIRROR/nekomo/$name")
+            url.startsWith("$HUB_PRIMARY/") -> listOf(mirrorUrl(url))
+            else -> emptyList()
+        }
+    }
+
+    private fun FragmentActivity.downloadUpdate(url: String, fallbacks: List<String> = fallbackUrls(url)): Boolean {
         if (!isTrustedDownload(url)) return false
         val downloadManager = getSystemService<DownloadManager>() ?: return false
         File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "nekomo-update.apk").delete()
@@ -243,11 +262,11 @@ object InAppUpdater {
                         val uri = Uri.parse(c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI)))
                         openApk(context ?: this@downloadUpdate, uri)
                     } else {
-                        val mirror = mirrorUrl(url)
-                        if (allowMirror && mirror != url && isTrustedDownload(mirror)) {
+                        val next = fallbacks.firstOrNull { isTrustedDownload(it) }
+                        if (next != null) {
                             try { unregisterReceiver(receiver) } catch (e: Exception) { }
                             receiver = null
-                            thread { this@downloadUpdate.downloadUpdate(mirror, allowMirror = false) }
+                            thread { this@downloadUpdate.downloadUpdate(next, fallbacks.drop(1)) }
                             return
                         }
                         runOnUiThread { Toast.makeText(this@downloadUpdate, "Update download failed", Toast.LENGTH_LONG).show() }
