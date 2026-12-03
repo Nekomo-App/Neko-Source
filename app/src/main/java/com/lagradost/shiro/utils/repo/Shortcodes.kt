@@ -10,7 +10,7 @@ object Shortcodes {
     data class Entry(val kind: String, val name: String, val url: String?, val id: String?, val type: String?)
 
     private val table: Map<String, Entry> = mapOf(
-        "4f6155cfdb52577cbde480662278bb02261466b95ff3738c7f3bd49180c69920" to Entry("repo", "Nekomo Official Repository", "https://raw.githubusercontent.com/Nekomo-App/neko-source/main/repo/index.json", null, "nekomo"),
+        "4f6155cfdb52577cbde480662278bb02261466b95ff3738c7f3bd49180c69920" to Entry("repo", "Nekomo Official Repository", "https://nekoxapp.netlify.app/dl/repo/index.json", null, "nekomo"),
         "68c6ef1791756c47c485039c1906d8545a61457932394e47494bd48ac5d91faa" to Entry("repo", "CloudStream official extensions", "https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json", null, "cloudstream"),
         "45deabd7eb409c471a718924d99731d9ae6274dab8236650dac2bded4814de98" to Entry("source", "DailymotionProvider", "https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json", "DailymotionProvider", "cloudstream"),
         "2232829c9e391ccbe169e5ee6b1d78c7c90301d2c87bdd97ad39f936e830214e" to Entry("source", "InternetArchiveProvider", "https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json", "InternetArchiveProvider", "cloudstream"),

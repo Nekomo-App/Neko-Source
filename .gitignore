@@ -22,3 +22,6 @@ keystore.properties
 /app/build/
 /app/*.apk
 /app/phone/release/
+
+# Local Netlify folder
+.netlify

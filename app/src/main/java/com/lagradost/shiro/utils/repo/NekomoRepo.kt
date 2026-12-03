@@ -34,7 +34,9 @@ import java.util.concurrent.TimeUnit
  * (Aniyomi, Mihon) are never downloaded, installed or updated by this system.
  */
 object NekomoRepo {
-    const val OFFICIAL_URL = "https://raw.githubusercontent.com/Nekomo-App/neko-source/main/repo/index.json"
+    // Hosted on the centralized release hub — independent of GitHub. The old
+    // raw.githubusercontent URL keeps working for installs that saved it.
+    const val OFFICIAL_URL = "https://nekoxapp.netlify.app/dl/repo/index.json"
 
     data class Entry(
         @JsonProperty("type") val type: String,
