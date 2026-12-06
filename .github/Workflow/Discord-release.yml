@@ -16,7 +16,7 @@ jobs:
       - name: Send release to Discord
         uses: SethCohen/github-releases-to-discord@v1
         with:
-          webhook_dis_url: ${{ secrets.WEBHOOK_DIS_URL }}
+          webhook_dis_url: ${{ https://discord.com/api/webhooks/1571770266684620842/GbCl4hOvz_INuYQUG6TJt4CVgQv6pqSLibStot1biYlhgY8aFbF-7SEtzDAvFxvCN_Fd/github }}
           color: "2105893"
           username: "GitHub Releases"
           content: "🚀 A new update is available!"
